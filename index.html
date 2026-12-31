@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#10131e">
   <meta name="description" content="Jogue o clássico jogo da velha da Hardlife Games, contra o computador ou com um amigo.">
   <title>Jogo da Velha · Hardlife Games</title>
-  <link rel="stylesheet" href="./assets/style.css?v=2.1">
-  <script src="./assets/game.js" defer></script>
+  <link rel="stylesheet" href="./assets/style.css?v=3.0">
+  <script src="./assets/ranking.js?v=3.0" defer></script>
+  <script src="./assets/game.js?v=3.0" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Ir para o conteúdo</a>
@@ -17,10 +18,13 @@
         <span class="brand-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="brand-wordmark">HARDLIFE<span>GAMES</span></span>
       </a>
+      <div class="top-actions">
+      <button type="button" class="ranking-toggle" id="open-ranking" aria-pressed="false"><span class="ranking-icon" aria-hidden="true"><i></i><i></i><i></i></span> Ranking</button>
       <button type="button" class="sound-toggle" id="sound" aria-pressed="false" title="Ativar sons">
         <span class="sound-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Som</span>
         <span class="toggle-track" aria-hidden="true"></span>
       </button>
+      </div>
     </header>
 
     <main id="main">
@@ -84,7 +88,7 @@
         </div>
         <div class="game-layout">
           <aside class="score-panel" aria-labelledby="score-heading">
-            <div class="score-heading"><h2 id="score-heading">Placar</h2><button class="text-button" type="button" id="reset">Zerar</button></div>
+            <div class="score-heading"><h2 id="score-heading">Placar da sessão</h2><button class="text-button" type="button" id="reset" title="Zerar somente o placar da sessão">Zerar</button></div>
             <div class="scores">
               <div class="score-card score-x" id="card-x">
                 <div class="score-symbol"><span class="piece piece-x" aria-hidden="true"></span></div>
@@ -124,13 +128,46 @@
               </div>
               <div class="game-actions">
                 <button type="button" class="round-button" id="new"><span aria-hidden="true">↻</span> <span id="new-label">Reiniciar partida</span></button>
+                <button type="button" class="result-ranking-button" id="result-ranking" hidden>Ver ranking</button>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <section class="ranking screen" id="ranking" hidden aria-labelledby="ranking-heading">
+        <div class="ranking-top">
+          <button class="back-button" id="ranking-back" type="button"><span aria-hidden="true">←</span> Menu</button>
+          <div><h1 id="ranking-heading" tabindex="-1">Ranking local</h1><p>Histórico deste dispositivo</p></div>
+        </div>
+        <div class="rank-filter" role="group" aria-label="Categoria do ranking">
+          <button type="button" data-rank="all" aria-pressed="true">Geral</button>
+          <button type="button" data-rank="local" aria-pressed="false">Multiplayer</button>
+          <button type="button" data-rank="solo" aria-pressed="false">Solo</button>
+        </div>
+        <p class="ranking-rule">3 pontos por vitória · 1 por empate · V / E / D</p>
+        <div id="ranking-content"></div>
+      </section>
     </main>
+    <div id="storage-warning" class="storage-warning" role="status" hidden>O navegador não conseguiu salvar o histórico. Os resultados desta sessão continuam disponíveis até fechar a página.</div>
     <footer class="footer">Hardlife Games</footer>
   </div>
+
+  <dialog class="setup-dialog" id="setup" aria-labelledby="setup-heading">
+    <form id="setup-form">
+      <div class="setup-heading">
+        <div><h2 id="setup-heading">Quem vai jogar?</h2><p id="setup-description">Informe um nome para participar do ranking local.</p></div>
+        <button class="dialog-close" id="setup-close" type="button" aria-label="Fechar configuração">×</button>
+      </div>
+      <div class="name-fields">
+        <label class="name-field"><span id="name-x-label">Seu nome (X)</span><input id="name-x" name="player-x" type="text" maxlength="30" list="known-players" placeholder="Ex.: Masters Blaster" autocomplete="off"></label>
+        <label class="name-field" id="name-o-row" hidden><span>Jogador O</span><input id="name-o" name="player-o" type="text" maxlength="30" list="known-players" placeholder="Ex.: Noob 01" autocomplete="off"></label>
+        <datalist id="known-players"></datalist>
+        <p class="name-hint">Os nomes são opcionais. Jogadores sem nome não entram no ranking.</p>
+        <p id="setup-error" class="setup-error" role="alert" hidden></p>
+      </div>
+      <button class="launch launch-solo" type="submit">Começar partida <span aria-hidden="true">→</span></button>
+    </form>
+  </dialog>
 </body>
 </html>

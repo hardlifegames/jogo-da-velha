@@ -4,6 +4,7 @@
 const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const LEVELS = ['easy','medium','hard'];
 const LEVEL_NAMES = {easy:'fácil',medium:'média',hard:'difícil'};
+const Ranking=typeof module!=='undefined'&&module.exports?require('./ranking.js'):window.HardlifeRanking;
 const available = board => board.flatMap((mark,i) => mark === '' ? [i] : []);
 function outcome(board) {
   for (const line of LINES) {
@@ -63,26 +64,78 @@ function initGame(doc, win) {
   const $=id=>doc.getElementById(id);
   const cells=[...doc.querySelectorAll('.cell')];
   const levelButtons=[...doc.querySelectorAll('[data-level]')];
-  const scoreKey='hardlife-tic-tac-toe-v1';
+  const rankButtons=[...doc.querySelectorAll('[data-rank]')];
   const settingsKey='hardlife-tic-tac-toe-settings-v2';
   // Alguns navegadores restringem o próprio acesso a localStorage.
   let storage;
   try {storage=win.localStorage;}catch{}
-  const scores=readObject(storage,scoreKey);
+  const history=Ranking.createHistory(storage);
   const settings=readObject(storage,settingsKey);
   let level=LEVELS.includes(settings.level)?settings.level:'medium';
   let soundEnabled=settings.sound===true, audioContext=null;
   let mode='solo',screen='home',board=Array(9).fill(''),turn='X',result=null,lastMove=null;
   let aiTimer=null,celebrationTimer=null,roundToken=0;
-
-  const scoreId=()=>mode==='solo'?'solo-'+level:'local';
-  function getScore() {
-    const key=scoreId();
-    if(!validScore(scores[key])) scores[key]={X:0,O:0,draw:0};
-    return scores[key];
-  }
+  let sessionScore={X:0,O:0,draw:0}, names={X:'',O:''}, setupMode='solo', rankFilter='all', recordStatus=null;
+  const preferences={
+    solo:Ranking.cleanName(settings.names?.solo),
+    localX:Ranking.cleanName(settings.names?.localX),
+    localO:Ranking.cleanName(settings.names?.localO)
+  };
+  const playerLabel=mark=>names[mark]||(mark==='O'&&mode==='solo'?'Computador':mode==='solo'?'Você':'Jogador '+mark);
   function saveSettings() {
-    writeObject(storage,settingsKey,{level,sound:soundEnabled});
+    writeObject(storage,settingsKey,{level,sound:soundEnabled,names:preferences});
+  }
+  function updateWarning() {
+    $('storage-warning').hidden=history.healthy;
+  }
+  function refreshRanking() {
+    const matches=history.list();
+    Ranking.renderRankings(doc,$('ranking-content'),matches,rankFilter);
+    for(const button of rankButtons)button.setAttribute('aria-pressed',String(button.dataset.rank===rankFilter));
+    updateWarning();
+  }
+  function showRanking() {
+    if(screen==='game'){if(!result)return;rankFilter=mode;stopRoundTimers();}
+    screen='ranking';
+    $('home').hidden=true;$('game').hidden=true;$('ranking').hidden=false;
+    $('open-ranking').hidden=false;$('open-ranking').setAttribute('aria-pressed','true');
+    refreshRanking();
+    $('ranking-heading').focus({preventScroll:true});
+    win.scrollTo({top:0,behavior:'instant'});
+  }
+  function clearSetupError() {
+    $('setup-error').hidden=true;
+    $('name-o').removeAttribute('aria-invalid');
+  }
+  function showSetup(nextMode) {
+    setupMode=nextMode;
+    clearSetupError();
+    $('setup-heading').textContent=nextMode==='solo'?'Quem vai desafiar o computador?':'Quem vai jogar?';
+    $('name-x-label').textContent=nextMode==='solo'?'Seu nome (X)':'Jogador X';
+    $('name-o-row').hidden=nextMode==='solo';
+    $('name-x').value=nextMode==='solo'?preferences.solo:preferences.localX;
+    $('name-o').value=nextMode==='local'?preferences.localO:'';
+    const list=$('known-players');list.replaceChildren();
+    for(const name of Ranking.playerNames(history.list())) {
+      const option=doc.createElement('option');option.value=name;list.append(option);
+    }
+    $('setup').showModal();
+    $('name-x').focus();
+  }
+  function startFromSetup(event) {
+    event.preventDefault();
+    const x=Ranking.cleanName($('name-x').value),o=setupMode==='local'?Ranking.cleanName($('name-o').value):'';
+    if(x&&o&&Ranking.nameKey(x)===Ranking.nameKey(o)) {
+      $('setup-error').textContent='Use dois nomes diferentes para separar os resultados de cada jogador.';
+      $('setup-error').hidden=false;
+      $('name-o').setAttribute('aria-invalid','true');$('name-o').focus();return;
+    }
+    names={X:x,O:o};
+    if(setupMode==='solo')preferences.solo=x;
+    else {preferences.localX=x;preferences.localO=o;}
+    saveSettings();
+    $('setup').close();
+    showGame(setupMode);
   }
   function paintSettings() {
     for(const button of levelButtons) button.setAttribute('aria-pressed',String(button.dataset.level===level));
@@ -115,12 +168,12 @@ function initGame(doc, win) {
   }
 
   function renderScore(animated=false) {
-    const s=getScore();
+    const s=sessionScore;
     $('score-x').textContent=s.X;
     $('score-o').textContent=s.O;
     $('score-draw').textContent=s.draw;
-    $('label-x').textContent=mode==='solo'?'Você':'Jogador X';
-    $('label-o').textContent=mode==='solo'?'Computador':'Jogador O';
+    $('label-x').textContent=playerLabel('X');
+    $('label-o').textContent=playerLabel('O');
     for(const k of ['X','O','draw']) {
       const el=$('card-'+k.toLowerCase());
       el.classList.toggle('active',!result&&k===turn);
@@ -129,13 +182,14 @@ function initGame(doc, win) {
   }
   function statusContent() {
     if(result) {
-      if(result.winner==='draw') return {mark:'draw',title:'Deu velha!',detail:'Ninguém venceu desta vez.'};
+      const saved=recordStatus?.recorded?(recordStatus.persisted?'Resultado salvo no ranking local.':'Resultado disponível nesta sessão.'):null;
+      if(result.winner==='draw') return {mark:'draw',title:'Deu velha!',detail:saved||'Ninguém venceu desta vez.'};
       const mark=result.winner;
-      if(mode==='solo') return {mark,title:mark==='X'?'Você venceu!':'O computador venceu!',detail:mark==='X'?'Excelente jogada.':'Tente uma nova partida.'};
-      return {mark,title:'Jogador '+mark+' venceu!',detail:'Três em linha. Bom jogo!'};
+      const winner=mark==='O'&&mode==='solo'?'O computador':playerLabel(mark);
+      return {mark,title:winner+' venceu!',detail:saved||(mode==='solo'&&mark==='O'?'Tente uma nova partida.':'Três em linha. Bom jogo!')};
     }
     if(mode==='solo'&&turn==='O') return {mark:turn,title:'Computador pensando',detail:'Preparando a próxima jogada…'};
-    return {mark:turn,title:mode==='solo'?'Sua vez':'Vez do jogador '+turn,detail:'Escolha uma casa vazia.'};
+    return {mark:turn,title:mode==='solo'&&!names.X?'Sua vez':'Vez de '+playerLabel(turn),detail:'Escolha uma casa vazia.'};
   }
   function render(animated=false) {
     const cpuTurn=mode==='solo'&&turn==='O'&&!result, locked=Boolean(result)||cpuTurn;
@@ -157,6 +211,7 @@ function initGame(doc, win) {
     $('thinking').hidden=!cpuTurn;
     $('game').classList.toggle('is-finished',Boolean(result));
     $('new-label').textContent=result?'Jogar novamente':'Reiniciar partida';
+    $('result-ranking').hidden=!recordStatus?.recorded;
     renderScore(animated&&Boolean(result));
   }
 
@@ -169,12 +224,13 @@ function initGame(doc, win) {
   }
   function newGame() {
     stopRoundTimers();
-    board=Array(9).fill('');turn='X';result=null;lastMove=null;
+    board=Array(9).fill('');turn='X';result=null;lastMove=null;recordStatus=null;
     render();
   }
   function showGame(nextMode) {
-    mode=nextMode;screen='game';
-    $('home').hidden=true;$('game').hidden=false;
+    mode=nextMode;screen='game';sessionScore={X:0,O:0,draw:0};
+    $('home').hidden=true;$('ranking').hidden=true;$('game').hidden=false;
+    $('open-ranking').hidden=true;
     $('game-heading').textContent=mode==='solo'?'Partida solo':'Dois jogadores';
     $('game-subtitle').textContent=mode==='solo'?'Dificuldade '+LEVEL_NAMES[level]:'Multiplayer local';
     newGame();
@@ -183,7 +239,8 @@ function initGame(doc, win) {
   }
   function showHome() {
     stopRoundTimers();screen='home';
-    $('game').hidden=true;$('home').hidden=false;
+    $('game').hidden=true;$('ranking').hidden=true;$('home').hidden=false;
+    $('open-ranking').hidden=false;$('open-ranking').setAttribute('aria-pressed','false');
     win.scrollTo({top:0,behavior:'instant'});
     $('start-solo').focus({preventScroll:true});
   }
@@ -211,8 +268,15 @@ function initGame(doc, win) {
     const mark=turn;
     board[i]=mark;lastMove=i;result=outcome(board);
     if(result) {
-      getScore()[result.winner]++;
-      writeObject(storage,scoreKey,scores);
+      sessionScore[result.winner]++;
+      if(names.X||names.O) {
+        const now=Date.now();
+        let id;
+        try{id=win.crypto?.randomUUID?.();}catch{}
+        id=id||now+'-'+Math.random().toString(36).slice(2)+'-'+roundToken;
+        recordStatus=history.append({id,at:now,mode,level,x:names.X,o:names.O,winner:result.winner});
+        updateWarning();
+      }
     } else {
       turn=mark==='X'?'O':'X';
     }
@@ -251,15 +315,28 @@ function initGame(doc, win) {
     level=button.dataset.level;paintSettings();saveSettings();sound('X');
   }));
   $('sound').addEventListener('click',()=>{soundEnabled=!soundEnabled;paintSettings();saveSettings();if(soundEnabled)sound('X');});
-  $('start-solo').addEventListener('click',()=>{sound('X');showGame('solo');});
-  $('start-local').addEventListener('click',()=>{sound('X');showGame('local');});
+  $('start-solo').addEventListener('click',()=>{sound('X');showSetup('solo');});
+  $('start-local').addEventListener('click',()=>{sound('X');showSetup('local');});
+  $('setup-form').addEventListener('submit',startFromSetup);
+  $('setup-close').addEventListener('click',()=>$('setup').close());
+  $('name-x').addEventListener('input',clearSetupError);
+  $('name-o').addEventListener('input',clearSetupError);
+  $('open-ranking').addEventListener('click',showRanking);
+  $('result-ranking').addEventListener('click',showRanking);
+  $('ranking-back').addEventListener('click',showHome);
+  rankButtons.forEach(button=>button.addEventListener('click',()=>{
+    if(!Ranking.RANK_FILTERS.includes(button.dataset.rank))return;
+    rankFilter=button.dataset.rank;refreshRanking();
+  }));
   $('back').addEventListener('click',()=>showHome());
-  $('brand').addEventListener('click',event=>{event.preventDefault();if(screen==='game')showHome();});
+  $('brand').addEventListener('click',event=>{event.preventDefault();if(screen!=='home')showHome();});
   $('new').addEventListener('click',()=>{sound('X');newGame();});
   $('reset').addEventListener('click',()=>{
-    scores[scoreId()]={X:0,O:0,draw:0};
-    writeObject(storage,scoreKey,scores);
+    sessionScore={X:0,O:0,draw:0};
     newGame();
+  });
+  win.addEventListener?.('storage',event=>{
+    if(event.key===Ranking.HISTORY_KEY&&screen==='ranking')refreshRanking();
   });
   paintSettings();
   render();
