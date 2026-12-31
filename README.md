@@ -1,15 +1,24 @@
 # Jogo da Velha — Hardlife Games
 
-Jogo da velha responsivo, em português, feito com HTML, CSS e JavaScript, sem dependências externas.
+Uma experiência responsiva e leve para jogar o clássico jogo da velha, sem instalação, login ou dependências externas.
 
-## Como jogar
+**Jogar:** https://hardlifegames.github.io/jogo-da-velha/
 
-- **Solo:** você joga com X contra o computador. Escolha entre Fácil (jogada aleatória), Média (vence ou bloqueia quando possível) e Difícil (estratégia minimax).
-- **Multiplayer local:** dois jogadores se alternam no mesmo dispositivo.
-- Faça três símbolos em linha, coluna ou diagonal para vencer. O placar é armazenado localmente por modo e dificuldade.
+## Modos
+- **Solo:** você joga com X contra o computador. Fácil escolhe uma casa aleatória; Média prioriza vitórias e bloqueios; Difícil usa minimax e joga de forma ótima.
+- **Dois jogadores:** partidas no mesmo dispositivo, alternando X e O.
+- O placar é armazenado no navegador separadamente por modo e dificuldade. Os efeitos sonoros são opcionais.
 
-## Executar
+## Desenvolvimento
+- `index.html`: telas e estrutura acessível.
+- `assets/style.css`: layout responsivo, identidade visual e animações.
+- `assets/game.js`: regras, IA, interface e armazenamento local.
+- `tests/game.test.cjs`: testes de regras, estratégia da IA e fluxos principais de interface.
 
-Abra `index.html` em um navegador ou acesse o jogo pelo GitHub Pages: https://hardlifegames.github.io/jogo-da-velha/
+Abra `index.html` no navegador para jogar localmente. Execute os testes com Node.js 18 ou superior:
 
-Para publicar, configure GitHub Pages usando a raiz da branch `main`.
+```sh
+node --test tests/game.test.cjs
+```
+
+A publicação é feita automaticamente pelo GitHub Pages a partir da raiz da branch `main`. Não há servidor de partidas, telemetria ou multiplayer online.

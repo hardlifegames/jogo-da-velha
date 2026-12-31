@@ -1,149 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101318">
-<meta name="description" content="Jogue o clássico jogo da velha da Hardlife Games sozinho ou com um amigo.">
-<title>Jogo da Velha | Hardlife Games</title>
-<style>
-:root{color-scheme:dark;--bg:#101318;--panel:#1a2028;--tile:#222a35;--line:#303b4a;--muted:#a8b3c4;--fg:#f6f8fc;--x:#38d5c5;--o:#f9a75f;--accent:#38d5c5}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#243841 0%,var(--bg) 57%);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 18px 32px}
-button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{cursor:default}
-header{width:min(100%,450px);display:flex;align-items:center;gap:11px;margin-bottom:32px}.brand-icon{width:36px;height:36px;display:grid;place-items:center;background:var(--x);color:#132022;border-radius:11px;font-weight:900;letter-spacing:-2px;font-size:21px}header strong{font-size:13px;letter-spacing:.12em}header .brand-text{display:flex;flex-direction:column;gap:1px}header small{font-size:11px;color:var(--muted);letter-spacing:.1em}
-main{width:min(100%,450px)}h1{font-size:clamp(30px,7vw,42px);margin:0 0 6px;letter-spacing:-.06em;line-height:1.1}p{margin:0}.subtitle{color:var(--muted);font-size:14px;margin-bottom:23px}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#141920;padding:5px;border:1px solid var(--line);border-radius:16px;margin-bottom:12px}.modes button{background:transparent;border:0;border-radius:11px;padding:12px 6px;font-size:14px;font-weight:700;color:var(--muted)}.modes button[aria-pressed=true]{background:var(--tile);color:var(--fg);box-shadow:0 2px 8px #0003}
-.difficulty{display:flex;align-items:center;justify-content:space-between;min-height:42px;margin:0 0 14px;padding:0 4px;color:var(--muted);font-size:14px}.difficulty[hidden]{display:none}select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
-.scoreboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.score{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;text-align:center;padding:12px 4px 10px}.score b{display:block;font-size:27px;font-variant-numeric:tabular-nums;line-height:1.2}.score span{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:4px}.score.x b{color:var(--x)}.score.o b{color:var(--o)}
-.game{border:1px solid var(--line);border-radius:22px;padding:15px;background:#161b22;box-shadow:0 18px 50px #0004}.status{display:flex;justify-content:center;align-items:center;gap:9px;min-height:48px;font-weight:700;font-size:15px;letter-spacing:-.01em;text-align:center}.indicator{width:10px;height:10px;border-radius:50%;flex:none;background:var(--muted)}.indicator.x{background:var(--x);box-shadow:0 0 12px #38d5c577}.indicator.o{background:var(--o);box-shadow:0 0 12px #f9a75f77}
-.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.cell{aspect-ratio:1;border:1px solid var(--line);background:var(--tile);border-radius:15px;display:grid;place-items:center;position:relative;transition:background .15s,border-color .15s,transform .15s}.cell:not(:disabled):hover{background:#303c48;border-color:#598184}.cell:not(:disabled):active{transform:scale(.96)}.cell.win{border-color:currentColor;background:#2a4044}.cell.o.win{background:#47352b}.mark{width:53%;height:53%;position:relative;display:block;animation:appear .18s ease-out}.cell.x{color:var(--x)}.cell.o{color:var(--o)}.cell.x .mark:before,.cell.x .mark:after{content:"";position:absolute;left:43%;top:-4%;width:14%;height:108%;background:currentColor;border-radius:99px;transform:rotate(45deg)}.cell.x .mark:after{transform:rotate(-45deg)}.cell.o .mark{border:clamp(6px,1.8vw,11px) solid currentColor;border-radius:50%}.cell:disabled:not(.x):not(.o){opacity:.8}@keyframes appear{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-.actions{display:flex;gap:8px;margin-top:15px}.primary{flex:1;border:0;border-radius:13px;padding:14px;background:var(--accent);color:#102827;font-size:15px;font-weight:800}.primary:hover{filter:brightness(1.12)}.secondary{background:transparent;border:1px solid var(--line);border-radius:13px;padding:12px 15px;color:var(--muted);font-size:13px}.secondary:hover{color:var(--fg);border-color:var(--muted)}footer{margin-top:25px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:360px){body{padding:18px 12px}header{margin-bottom:23px}.game{padding:10px}.board{gap:6px}.cell{border-radius:11px}.actions{flex-wrap:wrap}.secondary{flex:1}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131e">
+  <meta name="description" content="Jogue o clássico jogo da velha da Hardlife Games, contra o computador ou com um amigo.">
+  <title>Jogo da Velha · Hardlife Games</title>
+  <link rel="stylesheet" href="./assets/style.css">
+  <script src="./assets/game.js" defer></script>
 </head>
 <body>
-<header><div class="brand-icon" aria-hidden="true">XO</div><div class="brand-text"><strong>HARDLIFE</strong><small>GAMES</small></div></header>
-<main>
-<h1>Jogo da Velha</h1><p class="subtitle">Faça três em linha antes do seu adversário.</p>
-<div class="modes" role="group" aria-label="Modo de jogo">
-<button type="button" id="solo" aria-pressed="true">Solo</button><button type="button" id="local" aria-pressed="false">2 jogadores</button>
-</div>
-<div class="difficulty" id="difficulty-row"><label for="difficulty">Dificuldade</label><select id="difficulty"><option value="easy">Fácil</option><option value="medium" selected>Média</option><option value="hard">Difícil</option></select></div>
-<section class="scoreboard" aria-label="Placar">
-<div class="score x"><b id="score-x">0</b><span id="label-x">Você (X)</span></div>
-<div class="score"><b id="score-draw">0</b><span>Empates</span></div>
-<div class="score o"><b id="score-o">0</b><span id="label-o">Computador (O)</span></div>
-</section>
-<section class="game" aria-label="Partida">
-<div class="status" role="status" aria-live="polite" aria-atomic="true"><span class="indicator x" id="indicator" aria-hidden="true"></span><span id="status">Sua vez</span></div>
-<div class="board" role="group" aria-label="Tabuleiro">
-<button type="button" class="cell" aria-label="Linha 1, coluna 1: vazia"></button><button type="button" class="cell" aria-label="Linha 1, coluna 2: vazia"></button><button type="button" class="cell" aria-label="Linha 1, coluna 3: vazia"></button>
-<button type="button" class="cell" aria-label="Linha 2, coluna 1: vazia"></button><button type="button" class="cell" aria-label="Linha 2, coluna 2: vazia"></button><button type="button" class="cell" aria-label="Linha 2, coluna 3: vazia"></button>
-<button type="button" class="cell" aria-label="Linha 3, coluna 1: vazia"></button><button type="button" class="cell" aria-label="Linha 3, coluna 2: vazia"></button><button type="button" class="cell" aria-label="Linha 3, coluna 3: vazia"></button>
-</div>
-<div class="actions"><button class="primary" id="new" type="button">Nova partida</button><button class="secondary" id="reset" type="button">Zerar placar</button></div>
-</section>
-</main>
-<footer>Hardlife Games</footer>
-<script>
-// Regras e estratégia, independentes da interface.
-const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const empty = b => b.flatMap((v,i) => v === '' ? [i] : []);
-function outcome(b) {
-  for (const line of LINES) {
-    const [a,c,d] = line;
-    if (b[a] && b[a] === b[c] && b[a] === b[d]) return {winner:b[a],line};
-  }
-  return empty(b).length ? null : {winner:'draw',line:[]};
-}
-function minimax(b,turn,depth=0) {
-  const end=outcome(b);
-  if(end) return end.winner==='O'?10-depth:end.winner==='X'?depth-10:0;
-  let best=turn==='O'?-Infinity:Infinity;
-  for(const i of empty(b)) {
-    b[i]=turn;
-    const score=minimax(b,turn==='O'?'X':'O',depth+1);
-    b[i]='';
-    best=turn==='O'?Math.max(best,score):Math.min(best,score);
-  }
-  return best;
-}
-function chooseMove(b,level,random=Math.random) {
-  const available=empty(b);
-  if(!available.length || outcome(b)) return null;
-  const pick=arr=>arr[Math.floor(random()*arr.length)];
-  const trial=(i,mark)=>{b[i]=mark;const won=outcome(b)?.winner===mark;b[i]='';return won;};
-  if(level==='easy') return pick(available);
-  if(level==='medium') {
-    for(const mark of ['O','X']) {const i=available.find(i=>trial(i,mark));if(i!==undefined)return i;}
-    return pick(available);
-  }
-  let best=-Infinity,choices=[];
-  for(const i of available) {
-    b[i]='O';const score=minimax(b,'X');b[i]='';
-    if(score>best){best=score;choices=[i];}else if(score===best)choices.push(i);
-  }
-  return pick(choices);
-}
-// Interface
-const cells=[...document.querySelectorAll('.cell')];
-const difficulty=document.querySelector('#difficulty');
-const storageKey='hardlife-tic-tac-toe-v1';
-let scores={};
-try{const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))scores=saved;}catch{}
-const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(scores));}catch{}};
-let mode='solo',board=Array(9).fill(''),turn='X',result=null,aiTimer=null;
-const scoreKey=()=>mode==='solo'?'solo-'+difficulty.value:'local';
-function getScore(){const key=scoreKey();const value=scores[key];if(!value||!['X','O','draw'].every(k=>Number.isSafeInteger(value[k])&&value[k]>=0))scores[key]={X:0,O:0,draw:0};return scores[key];}
-function renderScore(){const s=getScore();document.querySelector('#score-x').textContent=s.X;document.querySelector('#score-o').textContent=s.O;document.querySelector('#score-draw').textContent=s.draw;}
-function render(){
-  const locked=Boolean(result)||(mode==='solo'&&turn==='O');
-  cells.forEach((cell,i)=>{
-    const mark=board[i];cell.className='cell'+(mark?' '+mark.toLowerCase():'')+(result?.line.includes(i)?' win':'');
-    cell.disabled=Boolean(mark)||locked;
-    cell.setAttribute('aria-label','Linha '+(Math.floor(i/3)+1)+', coluna '+(i%3+1)+': '+(mark||'vazia'));
-    cell.replaceChildren();
-    if(mark){const shape=document.createElement('span');shape.className='mark';shape.setAttribute('aria-hidden','true');cell.append(shape);}
-  });
-  const status=document.querySelector('#status'), indicator=document.querySelector('#indicator');
-  let label,mark;
-  if(result){
-    mark=result.winner;label=mark==='draw'?'Deu velha! Empate.':mode==='solo'?(mark==='X'?'Você venceu!':'O computador venceu!'):'Jogador '+mark+' venceu!';
-  }else{
-    mark=turn;label=mode==='solo'?(turn==='X'?'Sua vez (X)':'Computador pensando…'):'Vez do jogador '+turn;
-  }
-  indicator.className='indicator'+(mark==='X'||mark==='O'?' '+mark.toLowerCase():'');
-  status.textContent=label;
-  renderScore();
-}
-function play(i){
-  if(result||board[i]!==''||!Number.isInteger(i)||i<0||i>8)return;
-  board[i]=turn;result=outcome(board);
-  if(result){getScore()[result.winner]++;save();}
-  else turn=turn==='X'?'O':'X';
-  render();
-  if(!result&&mode==='solo'&&turn==='O'){
-    aiTimer=setTimeout(()=>{aiTimer=null;if(mode==='solo'&&!result&&turn==='O'){const move=chooseMove(board,difficulty.value);if(move!==null)play(move);}},320);
-  }
-}
-function newGame(){if(aiTimer!==null)clearTimeout(aiTimer);aiTimer=null;board=Array(9).fill('');turn='X';result=null;render();}
-function switchMode(next){
-  if(mode===next)return;
-  mode=next;
-  document.querySelector('#solo').setAttribute('aria-pressed',String(mode==='solo'));
-  document.querySelector('#local').setAttribute('aria-pressed',String(mode==='local'));
-  document.querySelector('#difficulty-row').hidden=mode==='local';
-  document.querySelector('#label-x').textContent=mode==='solo'?'Você (X)':'Jogador X';
-  document.querySelector('#label-o').textContent=mode==='solo'?'Computador (O)':'Jogador O';
-  newGame();
-}
-cells.forEach((cell,i)=>cell.addEventListener('click',()=>{if(mode==='solo'&&turn!=='X')return;play(i);}));
-document.querySelector('#solo').addEventListener('click',()=>switchMode('solo'));
-document.querySelector('#local').addEventListener('click',()=>switchMode('local'));
-difficulty.addEventListener('change',newGame);
-document.querySelector('#new').addEventListener('click',newGame);
-document.querySelector('#reset').addEventListener('click',()=>{scores[scoreKey()]={X:0,O:0,draw:0};save();newGame();});
-render();
-</script>
+  <a class="skip-link" href="#main">Ir para o conteúdo</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" id="brand" aria-label="Hardlife Games, menu principal">
+        <span class="brand-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-wordmark">HARDLIFE<span>GAMES</span></span>
+      </a>
+      <button type="button" class="sound-toggle" id="sound" aria-pressed="false" title="Ativar sons">
+        <span class="sound-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Som</span>
+        <span class="toggle-track" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main id="main">
+      <section class="home screen" id="home" aria-labelledby="home-heading">
+        <div class="hero">
+          <div class="hero-content">
+            <h1 id="home-heading">Jogo da<br class="desktop-break"> Velha<span>.</span></h1>
+            <p>Três em linha. Cada jogada conta.</p>
+          </div>
+          <div class="artwork" aria-hidden="true">
+            <div class="artboard">
+              <div class="art-cell"><span class="piece piece-x"></span></div>
+              <div class="art-cell"></div>
+              <div class="art-cell"><span class="piece piece-o"></span></div>
+              <div class="art-cell"></div>
+              <div class="art-cell art-spot"><span class="piece piece-x"></span></div>
+              <div class="art-cell"></div>
+              <div class="art-cell"><span class="piece piece-o"></span></div>
+              <div class="art-cell"><span class="piece piece-o"></span></div>
+              <div class="art-cell"><span class="piece piece-x"></span></div>
+              <div class="art-line"></div>
+            </div>
+            <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✦</span>
+          </div>
+        </div>
+        <div class="mode-panel">
+          <h2>Como você quer jogar?</h2>
+          <article class="mode-card solo-card">
+            <div class="mode-title">
+              <div class="mode-symbol solo-symbol" aria-hidden="true"><span class="piece piece-x"></span></div>
+              <div><h3>Solo</h3><p>Desafie o computador</p></div>
+            </div>
+            <div class="difficulty-control">
+              <p id="level-label">Dificuldade</p>
+              <div class="difficulty-options" role="group" aria-labelledby="level-label">
+                <button type="button" data-level="easy" aria-pressed="false">Fácil</button>
+                <button type="button" data-level="medium" aria-pressed="true">Média</button>
+                <button type="button" data-level="hard" aria-pressed="false">Difícil</button>
+              </div>
+            </div>
+            <button class="launch launch-solo" id="start-solo" type="button">Jogar solo <span aria-hidden="true">→</span></button>
+          </article>
+          <article class="mode-card local-card">
+            <div class="mode-title">
+              <div class="mode-symbol duo-symbol" aria-hidden="true"><span class="piece piece-x"></span><span class="piece piece-o"></span></div>
+              <div><h3>Dois jogadores</h3><p>Jogue com um amigo no mesmo dispositivo</p></div>
+            </div>
+            <button class="launch launch-local" id="start-local" type="button">Jogar em dupla <span aria-hidden="true">→</span></button>
+          </article>
+        </div>
+      </section>
+
+      <section class="game screen" id="game" hidden aria-labelledby="game-heading">
+        <div class="game-top">
+          <button class="back-button" id="back" type="button"><span aria-hidden="true">←</span> Menu</button>
+          <div class="match-title">
+            <h1 id="game-heading" tabindex="-1">Partida solo</h1>
+            <p id="game-subtitle">Dificuldade média</p>
+          </div>
+          <span class="game-top-spacer" aria-hidden="true"></span>
+        </div>
+        <div class="game-layout">
+          <aside class="score-panel" aria-labelledby="score-heading">
+            <div class="score-heading"><h2 id="score-heading">Placar</h2><button class="text-button" type="button" id="reset">Zerar</button></div>
+            <div class="scores">
+              <div class="score-card score-x" id="card-x">
+                <div class="score-symbol"><span class="piece piece-x" aria-hidden="true"></span></div>
+                <div class="score-info"><span id="label-x">Você</span><strong id="score-x">0</strong></div>
+              </div>
+              <div class="score-card score-draw" id="card-draw">
+                <div class="score-symbol equal" aria-hidden="true">=</div>
+                <div class="score-info"><span>Empates</span><strong id="score-draw">0</strong></div>
+              </div>
+              <div class="score-card score-o" id="card-o">
+                <div class="score-symbol"><span class="piece piece-o" aria-hidden="true"></span></div>
+                <div class="score-info"><span id="label-o">Computador</span><strong id="score-o">0</strong></div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="play-area">
+            <div class="play-card">
+              <div class="turn-status" id="turn-status" role="status" aria-live="polite" aria-atomic="true" data-mark="X">
+                <span class="turn-icon" aria-hidden="true"><span class="piece piece-x" id="turn-piece"></span></span>
+                <div class="turn-copy"><strong id="status">Sua vez</strong><span id="status-detail">Escolha uma casa vazia.</span></div>
+                <span class="thinking" id="thinking" hidden aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="board-frame">
+                <div class="board" id="board" role="group" aria-label="Tabuleiro do jogo da velha">
+                  <button class="cell" type="button" aria-label="Linha 1, coluna 1: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 1, coluna 2: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 1, coluna 3: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 2, coluna 1: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 2, coluna 2: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 2, coluna 3: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 3, coluna 1: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 3, coluna 2: vazia"><span class="piece"></span></button>
+                  <button class="cell" type="button" aria-label="Linha 3, coluna 3: vazia"><span class="piece"></span></button>
+                </div>
+                <div id="celebration" class="celebration" aria-hidden="true"></div>
+              </div>
+              <div class="game-actions">
+                <button type="button" class="round-button" id="new"><span aria-hidden="true">↻</span> <span id="new-label">Reiniciar partida</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">Hardlife Games</footer>
+  </div>
 </body>
 </html>
